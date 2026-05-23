@@ -12,10 +12,10 @@ const Search = ({searchHandler}: any) => {
         if(query.length > 1) {
             if(router.pathname !== "/browse") {
                 router.push(`/browse?search=${query}`)
-            } else {
+            } else if (searchHandler && typeof searchHandler === 'function') {
                 searchHandler(query);
             }
-        } else if(query.length == 0 && router.pathname == "/browse") {
+        } else if(query.length == 0 && router.pathname == "/browse" && searchHandler && typeof searchHandler === 'function') {
             searchHandler(query);
         }
     };

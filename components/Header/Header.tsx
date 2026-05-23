@@ -1,11 +1,9 @@
-import Image from "next/image";
 import { useAppDispatch } from "@/redux/hooks";
 import Head from "next/head";
 import { openMenu } from "@/redux/slices/MenuSlice";
 import Search from "./Search";
 
 import { Bars3Icon } from "@heroicons/react/24/outline";
-import amazonLogo from "../../public/assets/images/amazon-logo.png";
 import AccountButtons from "./AccountButtons";
 import Language from "./Language";
 import HeaderBottom from "./HeaderBottom";
@@ -42,8 +40,8 @@ const Header = ({title, searchHandler}: any) => {
                             </div>
                             {/* Logo */}
                             <Link href="/">
-                                <Image
-                                    src={amazonLogo}
+                                <img
+                                    src="/assets/images/amazon-logo.png"
                                     alt="amazon-logo"
                                     className="object-contain w-20 md:w-28 pt-2"
                                 />
@@ -63,7 +61,7 @@ const Header = ({title, searchHandler}: any) => {
 
                     {/* Search Mobile*/}
                     <div className="md:hidden">
-                        <Search />
+                        <Search searchHandler={searchHandler} />
                     </div>
                 </div>
 

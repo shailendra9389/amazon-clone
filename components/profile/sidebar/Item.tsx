@@ -33,50 +33,53 @@ const Item = ({ item, visible, index }: any) => {
             )}
             {show && (
                 <ul className="ml-2">
-                    {item.links.map((link: any, i: any) => (
-                        <>
-                            {link.link.startsWith("/profile/orders") ? (
-                                <li
-                                    className={`${
-                                        (router.query.q?.split("__")[0] || "") == slugify(link.name, {lower: true}) ? "text-black font-semibold" : "text-slate-600"
-                                    } flex items-center  py-1 hover:text-[#fda22c] hover:font-semibold transition-all`}
-                                    key={i}
+                    {item.links.map((link: any, i: any) => {
+                    const key = `link-${i}`;
+                    if (link.link.startsWith("/profile/orders")) {
+                        return (
+                            <li
+                                className={`${
+                                    (router.query.q?.split("__")[0] || "") == slugify(link.name, {lower: true}) ? "text-black font-semibold" : "text-slate-600"
+                                } flex items-center py-1 hover:text-[#fda22c] hover:font-semibold transition-all`}
+                                key={key}
+                            >
+                                <ArrowLongRightIcon className="w-5 h-5 mr-2" />
+                                <Link
+                                    href={`${
+                                        link.link
+                                    }?tab=${index}&q=${slugify(link.name, {
+                                        lower: true,
+                                    })}__${link.filter}`}
                                 >
-                                    <ArrowLongRightIcon className="w-5 h-5 mr-2" />
-                                    <Link
-                                        href={`${
-                                            link.link
-                                        }?tab=${index}&q=${slugify(link.name, {
-                                            lower: true,
-                                        })}__${link.filter}`}
-                                    >
-                                        {link.name}
-                                    </Link>
-                                </li>
-                            ) : (
-                                <li
-                                    className={`${
-                                        (router.query.q || "") ==
-                                        slugify(link.name, { lower: true })
-                                            ? "text-black font-semibold"
-                                            : "text-slate-600"
-                                    } flex items-center  py-1 hover:text-[#fda22c] hover:font-semibold transition-all`}
-                                    key={i}
+                                    {link.name}
+                                </Link>
+                            </li>
+                        );
+                    } else {
+                        return (
+                            <li
+                                className={`${
+                                    (router.query.q || "") ==
+                                    slugify(link.name, { lower: true })
+                                        ? "text-black font-semibold"
+                                        : "text-slate-600"
+                                } flex items-center py-1 hover:text-[#fda22c] hover:font-semibold transition-all`}
+                                key={key}
+                            >
+                                <ArrowLongRightIcon className="w-5 h-5 mr-2" />
+                                <Link
+                                    href={`${
+                                        link.link
+                                    }?tab=${index}&q=${slugify(link.name, {
+                                        lower: true,
+                                    })}`}
                                 >
-                                    <ArrowLongRightIcon className="w-5 h-5 mr-2" />
-                                    <Link
-                                        href={`${
-                                            link.link
-                                        }?tab=${index}&q=${slugify(link.name, {
-                                            lower: true,
-                                        })}`}
-                                    >
-                                        {link.name}
-                                    </Link>
-                                </li>
-                            )}
-                        </>
-                    ))}
+                                    {link.name}
+                                </Link>
+                            </li>
+                        );
+                    }
+                })}
                 </ul>
             )}
         </li>

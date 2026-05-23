@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import { persistor, store } from "../redux/store";
 import { PersistGate } from "redux-persist/integration/react";
 import { SessionProvider } from "next-auth/react";
+import DialogModal from "@/components/dialogModal";
 
 const inter = Inter({ subsets: ["latin"] });
 export default function App({
@@ -17,6 +18,7 @@ export default function App({
                 <PersistGate loading={null} persistor={persistor}>
                     <div className={inter.className}>
                         <Component {...pageProps} />
+                        <DialogModal />
                     </div>
                 </PersistGate>
             </Provider>

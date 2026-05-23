@@ -97,8 +97,8 @@ const AccountButtons = () => {
                                 Your Account
                             </h4>
                             <ul className="text-gray-900 text-xs">
-                                <li>Account</li>
-                                <li>Orders</li>
+                                <li><Link href="/profile">Account</Link></li>
+                                <li><Link href="/profile/orders">Orders</Link></li>
                                 <li>Registry</li>
                                 <li>Recommendations</li>
                                 <li>Browsing History</li>
@@ -108,7 +108,7 @@ const AccountButtons = () => {
                 </div>
             </div>
 
-            <div className="link hidden md:inline">
+            <div className="link hidden md:inline cursor-pointer" onClick={() => router.push("/profile/orders")}>
                 <p className="tex t-xs text-slate-300">Returns</p>
                 <p className="font-bold text-sm">& Orders</p>
             </div>

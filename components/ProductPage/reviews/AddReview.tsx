@@ -1,17 +1,16 @@
 import DialogModal from "@/components/dialogModal";
 import { useAppDispatch } from "@/redux/hooks";
 import { showDialog } from "@/redux/slices/DialogSlice";
-import { uploadImages } from "@/request/upload";
-import dataURItoBlob from "@/utils/dataURItoBlob";
 import { Rating } from "@mui/material";
-import axios from "axios";
 import { useState } from "react";
 import ImagesReview from "./Images";
 import Select from "./Select";
+import { useSession } from "next-auth/react";
 
 let fits = ["Small", "True to size", "Large"];
 
 const AddReview = ({ product, setReviews }: any) => {
+    const { data: session } = useSession();
     const dispatch = useAppDispatch();
     const [loading, setLoading] = useState(false);
     const [size, setSize] = useState("");
@@ -20,7 +19,6 @@ const AddReview = ({ product, setReviews }: any) => {
     const [review, setReview] = useState("");
     const [rating, setRating] = useState(0);
     const [images, setImages] = useState([]);
-    let uploaded_images: any = [];
 
     const handleSubmit = async () => {
         setLoading(true);
@@ -65,32 +63,27 @@ const AddReview = ({ product, setReviews }: any) => {
             setLoading(false);
             return;
         }
-        if (images.length > 0) {
-            let temp: any = [];
-            if (images.length > 0) {
-                temp = images.map((img: any) => dataURItoBlob(img));
-            }
-            const path: any = "review images";
-            let formData = new FormData();
-            formData.append("path", path);
-            temp.forEach((img: any) => {
-                formData.append("file", img);
-            });
-            uploaded_images = await uploadImages(formData);
-            console.log(uploaded_images);
-        } else {
-            const { data } = await axios.put(
-                `/api/product/${product._id}/review`,
-                {
-                    size,
-                    style,
-                    fit,
-                    rating,
-                    review,
-                    images: uploaded_images,
-                }
-            );
-            setReviews(data.reviews);
+        try {
+            const newReview = {
+                _id: Date.now().toString(),
+                reviewBy: {
+                    _id: Date.now().toString(),
+                    name: session?.user?.name || session?.user?.email || "User",
+                    email: session?.user?.email || "user@example.com",
+                    image: "https://picsum.photos/55/55?random=" + Date.now()
+                },
+                rating: rating,
+                review: review,
+                size: size,
+                style: style,
+                fit: fit,
+                images: images,
+                likes: [],
+                createdAt: new Date().toISOString()
+            };
+
+            setReviews((prevReviews: any[]) => [newReview, ...prevReviews]);
+            
             dispatch(
                 showDialog({
                     header: "Adding review Successfully!",
@@ -106,6 +99,18 @@ const AddReview = ({ product, setReviews }: any) => {
             setRating(0);
             setImages([]);
             setReview("");
+        } catch (error) {
+            console.error("Error submitting review:", error);
+            dispatch(
+                showDialog({
+                    header: "Adding review error!",
+                    msgs: [{
+                        msg: "Failed to add review. Please try again.",
+                        type: "error",
+                    }],
+                })
+            );
+        } finally {
             setLoading(false);
         }
     };
@@ -117,7 +122,7 @@ const AddReview = ({ product, setReviews }: any) => {
                 <Select
                     property={size}
                     text="size"
-                    data={product.allSizes.filter(
+                    data={(product.allSizes || []).filter(
                         (item: any) => item.size !== size
                     )}
                     handleChange={setSize}
@@ -125,7 +130,7 @@ const AddReview = ({ product, setReviews }: any) => {
                 <Select
                     property={style}
                     text="style"
-                    data={product.colors.filter((item: any) => item !== style)}
+                    data={(product.colors || []).filter((item: any) => item !== style)}
                     handleChange={setStyle}
                 />
                 <Select
@@ -150,7 +155,11 @@ const AddReview = ({ product, setReviews }: any) => {
                     defaultValue={0}
                     value={rating}
                     precision={0.5}
-                    onChange={(e: any) => setRating(e.target.value)}
+                    onChange={(_: any, newValue: number | null) => {
+                        if (newValue !== null) {
+                            setRating(newValue);
+                        }
+                    }}
                     style={{ color: "#FACF19", fontSize: "3rem" }}
                 />
                 <button

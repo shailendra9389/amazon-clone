@@ -1,12 +1,9 @@
-import Image from "next/image";
-import paymentMethods from "../../public/assets/images/payment_methods.png";
-import buyerProtection from "../../public/assets/images/buyer_protection.png";
 const PaymentMethods = () => {
     return (
         <div className="mt-4  flex flex-col flex-grow h-fit bg-white rounded py-2 px-4 border">
             <h3 className="text-2xl my-2 font-semibold">Payment Methods</h3>
-            <Image
-                src={paymentMethods}
+            <img
+                src="/assets/images/payment_methods.png"
                 alt="payment methods"
                 width={220}
                 height={25}
@@ -14,8 +11,8 @@ const PaymentMethods = () => {
             <div className="my-4 w-full bg-slate-200 h-[1px]" />
 
             <div className="flex items-center space-x-1">
-                <Image
-                    src={buyerProtection}
+                <img
+                    src="/assets/images/buyer_protection.png"
                     alt="payment methods"
                     width={25}
                     height={25}

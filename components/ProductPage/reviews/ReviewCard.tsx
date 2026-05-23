@@ -1,14 +1,13 @@
 import { HandThumbUpIcon } from "@heroicons/react/24/outline";
 import { Rating } from "@mui/material";
-import Image from "next/image";
 
 const ReviewCard = ({ review }: any) => {
-    const { name, image } = review.reviewBy;
+    const { name, image } = review.reviewBy || { name: "User", image: "https://picsum.photos/55/55?random=99" };
     return (
         <div className="grid md:grid-cols-10 mb-4">
             <div className="md:col-span-1 flex flex-col items-center mt-1">
-                <Image
-                    src={image}
+                <img
+                    src={image || "https://picsum.photos/55/55?random=99"}
                     width={55}
                     height={55}
                     alt={name}
@@ -19,26 +18,26 @@ const ReviewCard = ({ review }: any) => {
             </div>
             <div className="md:col-span-9 flex flex-col md:flex-row bg-white border rounded-xl px-5 py-3">
                 <div className="max-md:flex md:mr-6 mt-1 md:w-[75px] max-md:border-b max-md:pb-2 max-md:border-slate-100">
-                    <Image
-                        src={review.style.image}
+                    <img
+                        src={review.style?.image || "https://picsum.photos/70/70?random=99"}
                         width={70}
                         height={70}
                         alt={name}
                         className="rounded-xl outline outline-1 outline-offset-2 outline-slate-300"
                     />
                     <div className="md:hidden ml-4 flex flex-grow flex-col space-y-2 justify-center text-sm text-slate-600">
-                        <span className="">Size: {review.size}</span>
-                        <span className="">Fit: {review.fit}</span>
+                        <span className="">Size: {review.size || "N/A"}</span>
+                        <span className="">Fit: {review.fit || "N/A"}</span>
                         <Rating
                             className=""
                             name="half-rating-read"
                             readOnly
-                            defaultValue={review.rating}
+                            defaultValue={review.rating || 0}
                             precision={0.5}
                         />
                         <div className="flex items-center ">
                             <HandThumbUpIcon className="h-6 w-6 mr-1 cursor-pointer" />
-                            <span>{review.likes.likes}6 likes</span>
+                            <span>{review.likes?.likes || 0} likes</span>
                         </div>
                     </div>
                 </div>
@@ -48,28 +47,28 @@ const ReviewCard = ({ review }: any) => {
                             className=""
                             name="half-rating-read"
                             readOnly
-                            defaultValue={review.rating}
+                            defaultValue={review.rating || 0}
                         />
-                        <span className="ml-4">Size: {review.size}</span>
-                        <span className="ml-4">Fit: {review.fit}</span>
+                        <span className="ml-4">Size: {review.size || "N/A"}</span>
+                        <span className="ml-4">Fit: {review.fit || "N/A"}</span>
                         <div className="flex items-center ml-auto ">
-                            <HandThumbUpIcon className="h-6 2-6 mr-1 cursor-pointer" />
-                            <span>{review.likes.likes} 6 likes</span>
+                            <HandThumbUpIcon className="h-6 w-6 mr-1 cursor-pointer" />
+                            <span>{review.likes?.likes || 0} likes</span>
                         </div>
                     </div>
                     <div className="flex flex-col md:flex-row">
                         <div className="flex flex-grow mt-2 text-slate-800 tracking-wide	">
-                            {review.review}
+                            {review.review || "No review yet."}
                         </div>
                         <span className="m-4 flex justify-end space-x-5 w-52">
                             {review.images &&
                                 review.images.map((img: any, i: any) => (
-                                    <Image
+                                    <img
                                         key={i}
-                                        src={img.url}
+                                        src={img?.url || "https://picsum.photos/50/50?random=99"}
                                         width={50}
                                         height={50}
-                                        alt={img.url}
+                                        alt={img?.url || "review image"}
                                         className="rounded-xl outline outline-1 outline-offset-2 outline-slate-300 cursor-pointer"
                                     />
                                 ))}

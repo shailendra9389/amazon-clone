@@ -1,54 +1,32 @@
-import nodemailer from "nodemailer";
-import { google } from "googleapis";
+import { Resend } from "resend";
 
-const { OAuth2 } = google.auth;
-const OAUTH_PLAYGROUND = "https://developers.google.com/oauthplayground";
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const SENDER_EMAIL = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
 
-const {
-    MAILING_SERVICE_CLIENT_ID,
-    MAILING_SERVICE_CLIENT_SECRET,
-    MAILING_SERVICE_REFRESH_TOKEN,
-    SENDER_EMAIL_ADDRESS
-} = process.env;
+const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
 
-const oauth2Client = new OAuth2(
-    MAILING_SERVICE_CLIENT_ID,
-    MAILING_SERVICE_CLIENT_SECRET,
-    OAUTH_PLAYGROUND
-);
-
-oauth2Client.setCredentials({
-    refresh_token: MAILING_SERVICE_REFRESH_TOKEN
-});
-
-// send email
-export const sendEmail = (to, url, txt, subject, template) => {  
-    const accessToken = oauth2Client.getAccessToken();
-    
-    const smtpTransport = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-            type: 'OAuth2',
-            user: SENDER_EMAIL_ADDRESS,
-            clientId: MAILING_SERVICE_CLIENT_ID,
-            clientSecret: MAILING_SERVICE_CLIENT_SECRET,
-            refreshToken: MAILING_SERVICE_REFRESH_TOKEN,
-            accessToken: accessToken
+export const sendEmail = async (to, url, txt, subject, template) => {
+    try {
+        if (!resend || !RESEND_API_KEY) {
+            console.log("⚠️  Resend not configured - email not sent");
+            console.log("📧 Would send email to:", to);
+            console.log("📧 Subject:", subject);
+            return;
         }
-    });
 
-    const mailOptions = {
-        from: SENDER_EMAIL_ADDRESS,
-        to: to,
-        subject: subject,
-        html: template(to, url),
-    };
-    
-    smtpTransport.sendMail(mailOptions, (err, infos) => {
-        if(err) {
-            console.log('error mail: ', err)
-        } else {``
-            console.log('infos mail: ',infos)
+        const { data, error } = await resend.emails.send({
+            from: SENDER_EMAIL,
+            to: to,
+            subject: subject,
+            html: template(to, url),
+        });
+
+        if (error) {
+            console.error("❌ Resend error:", error);
+        } else {
+            console.log("✅ Email sent successfully! ID:", data?.id);
         }
-    });
-}
+    } catch (err) {
+        console.error("❌ Error sending email:", err);
+    }
+};

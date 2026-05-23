@@ -1,5 +1,4 @@
 import { MinusIcon } from "@heroicons/react/24/outline";
-import Image from "next/image";
 import { useRef, useState } from "react";
 
 const ImagesReview = ({ images, setImages }: any) => {
@@ -75,7 +74,7 @@ const ImagesReview = ({ images, setImages }: any) => {
                                     onClick={() => removeImg(img)}
                                 />
                             </span>
-                            <Image
+                            <img
                                 src={img}
                                 alt={img}
                                 width={100}

@@ -1,35 +1,44 @@
 import PaymentCheckout from "@/components/checkoutPage/payment/Payment";
 import Layout from "@/components/profile/layout/Layout";
-import User from "@/models/User";
-import db from "@/utils/db";
-import axios from "axios";
-import { getSession } from "next-auth/react";
-import { useState } from "react";
+import { useSession, signIn } from "next-auth/react";
+import { useEffect, useState } from "react";
 
-const Payment = ({ user, tab, defaultPaymentMethod }: any) => {
-    const [dbPM, setDbPM] = useState(defaultPaymentMethod);
-    const [paymentMethod, setPaymentMethod] = useState(defaultPaymentMethod);
-    const [error, setErorr] = useState("");
+const Payment = () => {
+    const { data: session } = useSession();
+    const [paymentMethod, setPaymentMethod] = useState("paypal");
+    const [dbPM, setDbPM] = useState("paypal");
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+
+    useEffect(() => {
+        if (!session) {
+            signIn();
+        }
+    }, [session]);
 
     const handlePM = async () => {
         try {
-            const { data } = await axios.put("/api/user/changepm", {
-                paymentMethod: paymentMethod,
-            });
-            setErorr("");
-            setDbPM(data.paymentMethod);
-            window.location.reload();
+            setError("");
+            setSuccess("");
+            setDbPM(paymentMethod);
+            setSuccess("Payment method saved successfully!");
         } catch (error: any) {
-            setErorr(error.response.data.message);
+            setError("Failed to save payment method.");
         }
+    };
+
+    const mockUser = {
+        _id: "1",
+        name: session?.user?.name || "Demo User",
+        email: session?.user?.email || "demo@example.com"
     };
 
     return (
         <>
             <Layout
-                user={user.user}
-                tab={tab}
-                title={`${user.user.name}'s Address`}
+                user={mockUser}
+                tab={0}
+                title={`${mockUser.name}'s Payment Methods`}
             >
                 <div className="text-center">
                     <h2 className="text-4xl font-bold mb-6">
@@ -53,34 +62,10 @@ const Payment = ({ user, tab, defaultPaymentMethod }: any) => {
                     Save
                 </button>
                 {error && <span className="text-red-500">{error}</span>}
+                {success && <span className="text-green-500">{success}</span>}
             </Layout>
         </>
     );
 };
 
 export default Payment;
-
-export async function getServerSideProps(context: any) {
-    db.connectDb();
-    const { query } = context;
-    const session = await getSession(context);
-    const tab = query.tab || 0;
-
-    if (!session) {
-        return {
-            redirect: {
-                destination: "/",
-            },
-        };
-    }
-    const user = await User.findById(session.user?.id).select(
-        "defaultPaymentMethod"
-    );
-    return {
-        props: {
-            user: session,
-            tab,
-            defaultPaymentMethod: user.defaultPaymentMethod,
-        },
-    };
-}

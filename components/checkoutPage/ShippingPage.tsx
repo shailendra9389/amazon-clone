@@ -22,7 +22,7 @@ const ShippingPage = ({
     profile,
 }: any) => {
     const [shipping, setShipping] = useState(initialValue);
-    const [visible, setVisible] = useState(user?.address.length ? false : true);
+    const [visible, setVisible] = useState(false);
 
     return (
         <>
@@ -37,17 +37,21 @@ const ShippingPage = ({
                 addresses={addresses}
                 setAddresses={setAddresses}
                 user={user}
-                profile={false}
+                profile={profile}
+                setSelectedAddress={setSelectedAddress}
             />
             {visible && (
-                <AddShipping
-                    shipping={shipping}
-                    setShipping={setShipping}
-                    addresses={addresses}
-                    setAddresses={setAddresses}
-                    initialValue={initialValue}
-                    setSelectedAddress={setSelectedAddress}
-                />
+                <div className="mt-4">
+                    <AddShipping
+                        shipping={shipping}
+                        setShipping={setShipping}
+                        addresses={addresses}
+                        setAddresses={setAddresses}
+                        initialValue={initialValue}
+                        setSelectedAddress={setSelectedAddress}
+                        setVisible={setVisible}
+                    />
+                </div>
             )}
         </>
     );

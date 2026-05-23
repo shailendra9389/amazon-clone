@@ -1,5 +1,4 @@
 import { ArrowSmallDownIcon } from "@heroicons/react/24/outline";
-import Image from "next/image";
 import { useState } from "react";
 
 const TableSelect = ({ property, text, data, handleChange }: any) => {
@@ -26,7 +25,7 @@ const TableSelect = ({ property, text, data, handleChange }: any) => {
                                 }}
                             ></span>
                             {property.image ? (
-                                <Image
+                                <img
                                     src={property.image}
                                     alt={property.color}
                                     width={13}
@@ -91,7 +90,7 @@ const TableSelect = ({ property, text, data, handleChange }: any) => {
                                         ></span>
                                     )}
                                     {item.image ? (
-                                        <Image
+                                        <img
                                             src={item.image}
                                             alt={item.color}
                                             width={30}

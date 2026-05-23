@@ -2,9 +2,10 @@ import { Form, Formik } from "formik";
 import { useState } from "react";
 import * as Yup from "yup";
 import ShippingInput from "../ShippingInput";
-import { applyCoupon } from "../../../request/users";
-import axios from "axios";
 import Router from "next/router";
+import { useAppDispatch } from "@/redux/hooks";
+import { emptyCart } from "@/redux/slices/CartSlice";
+import { addOrder } from "@/redux/slices/OrderSlice";
 
 const Summary = ({
     selectedAddress,
@@ -15,10 +16,12 @@ const Summary = ({
     setTotalAfterDiscount,
     setLoading
 }: any) => {
+    const dispatch = useAppDispatch();
     const [coupon, setCoupon] = useState("");
     const [discount, setDiscount] = useState("");
     const [error, setError] = useState("");
     const [order_error, setOrder_Error] = useState("");
+    const [emailSent, setEmailSent] = useState(false);
 
     const validate = Yup.object({
         coupon: Yup.string()
@@ -27,21 +30,32 @@ const Summary = ({
             .max(10, "Coupon code must Between 3 and 10 character"),
     });
 
+    const calculateCartTotal = () => {
+        return cart.cartItems.reduce(
+            (total: number, product: any) => total + (product.price || 0) * product.qty,
+            0
+        ).toFixed(2);
+    };
+
+    const normalizeImageUrl = (value: any) => {
+        if (!value) return "https://via.placeholder.com/150";
+        if (typeof value === "string") return value;
+        if (typeof value === "object") {
+            if (typeof value.url === "string") return value.url;
+            if (typeof value.secure_url === "string") return value.secure_url;
+            if (typeof value.src === "string") return value.src;
+        }
+        return "https://via.placeholder.com/150";
+    };
+
     const applyCouponHandler = async () => {
         setLoading(true);
-        const result = await applyCoupon(coupon);
-
-        if (result.message) {
-            setError(result.message);
+        setTimeout(() => {
+            setError("Coupons are disabled in demo mode.");
             setDiscount("");
             setTotalAfterDiscount("");
             setLoading(false);
-        } else {
-            setTotalAfterDiscount(result.totalAfterDiscount);
-            setDiscount(result.discount);
-            setError("");
-            setLoading(false);
-        }
+        }, 500);
     };
 
     const placeOrderHandler = async () => {
@@ -56,22 +70,106 @@ const Summary = ({
                 setLoading(false);
                 return;
             }
-            const { data } = await axios.post("/api/order/create", {
-                products: cart.products,
-                shippingAddress: selectedAddress,
-                paymentMethod,
-                total:
-                    totalAfterDiscount !== ""
-                        ? totalAfterDiscount
-                        : cart.cartTotal,
-                totalBeforeDiscount: cart.cartTotal,
-                couponApplied: coupon,
-            });
-            Router.push(`/order/${data.order_id}`);
-            // setLoading(false);
+            
+            // Simulate order placement
+            const mockOrderId = "ORD-" + Date.now().toString().slice(-8);
+            const total = calculateCartTotal();
+            const userEmail = user?.email || "demo@example.com";
+            
+            console.log("📧 Preparing to send email to:", userEmail);
+            console.log("📧 Order ID:", mockOrderId);
+            console.log("📧 Total:", total);
+            
+            let emailSentSuccess = false;
+            
+            try {
+                // Send order confirmation email
+                console.log("📧 Calling email API...");
+                const response = await fetch("/api/order/send-confirmation-email", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: userEmail,
+                        orderId: mockOrderId,
+                        total: total,
+                        products: cart.cartItems,
+                        shippingAddress: selectedAddress
+                    })
+                });
+                
+                console.log("📧 Email API response status:", response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log("📧 Email API response:", data);
+                    emailSentSuccess = true;
+                } else {
+                    console.error("❌ Email API failed:", response.status);
+                }
+            } catch (emailError) {
+                console.error("❌ Email error:", emailError);
+            }
+            
+            setTimeout(() => {
+                setLoading(false);
+                
+                console.log("🛒 Cart items:", cart.cartItems);
+                
+                const orderProducts = cart.cartItems.map((item: any) => {
+                    let productImage = "https://via.placeholder.com/150";
+                    
+                    if (item.images && item.images.length > 0) {
+                        productImage = normalizeImageUrl(item.images[0]);
+                    } else if (item.image) {
+                        productImage = normalizeImageUrl(item.image);
+                    } else if (item.color?.image) {
+                        productImage = normalizeImageUrl(item.color.image);
+                    }
+                    
+                    console.log("📷 Product:", item.name, "Image:", productImage);
+                    
+                    return {
+                        _id: item._id,
+                        name: item.name,
+                        image: productImage
+                    };
+                });
+                
+                const newOrder = {
+                    _id: mockOrderId,
+                    products: orderProducts,
+                    paymentMethod: paymentMethod,
+                    total: total,
+                    isPaid: true,
+                    status: "Processing",
+                    createdAt: new Date().toISOString()
+                };
+                
+                console.log("📦 Adding order to Redux:", newOrder);
+                dispatch(addOrder(newOrder));
+
+                console.log("🔄 Redirecting to order confirmation...");
+                Router.push({
+                    pathname: "/order-confirmation",
+                    query: {
+                        orderId: mockOrderId,
+                        total: total,
+                        email: userEmail,
+                        emailSent: emailSentSuccess
+                    }
+                }).then(() => {
+                    console.log("✅ Redirected successfully!");
+                }).catch((err) => {
+                    console.error("❌ Redirect failed:", err);
+                }).finally(() => {
+                    dispatch(emptyCart());
+                });
+            }, 1500);
         } catch (error: any) {
             setLoading(false);
-            setOrder_Error(error.response.data.message);
+            setOrder_Error("Failed to place order. Please try again.");
         }
     };
 
@@ -110,14 +208,15 @@ const Summary = ({
 
                             <div className="mx-3 flex flex-col">
                                 <span>
-                                    Total: <b>{cart.cartTotal}$</b>
+                                    Total: <b>{calculateCartTotal()}$</b>
                                 </span>
                                 {discount && (
                                     <span className="bg-green-600 p-2 my-2 text-white rounded-xl">
                                         Coupon applided: <b>-{discount}%</b>
                                     </span>
                                 )}
-                                {totalAfterDiscount < cart.cartTotal &&
+                                {totalAfterDiscount &&
+                                    totalAfterDiscount < parseFloat(calculateCartTotal()) &&
                                     totalAfterDiscount != "" && (
                                         <span>
                                             New Price:{" "}

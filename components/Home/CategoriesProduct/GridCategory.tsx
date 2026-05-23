@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 const GridCategory = ({ category, products, gridCols}: any) => {
@@ -10,19 +9,18 @@ const GridCategory = ({ category, products, gridCols}: any) => {
                 <div className={`h-full grid grid-cols-${gridCols} gap-4 m-1  items-center`}>
                 
                 {selectedProducts.map((product: any) => (
-                        <Link href={`/product/${product.name}`} key={product._id}>
+                        <Link href={`/product/${product.slug}`} key={product._id}>
                             <div className={`relative  ${length > 1 ? 'h-[200px]' : 'h-[420px]'}`}>
-                                <Image
+                                <img
                                     src={product.subProducts[0].images[0].url}
                                     alt={product.name}
-                                    fill
-                                    className="object-cover rounded"
+                                    className="object-cover rounded w-full h-full"
                                 />  
                             </div>
                             {length > 1 && (<h4 className="text-xs mt-1">{product.name}</h4>)}
                         </Link>
                     ))}
-
+                
                 
 
                 </div>

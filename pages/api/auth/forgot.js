@@ -25,7 +25,7 @@ handler.post( async (req, res) => {
         });
         const url = `${process.env.BASE_URL}/auth/reset/${userId}`;
 
-        sendEmail(email, url, "", "Reset your Password Account", passwordResetTemplate);
+        await sendEmail(email, url, "", "Reset your Password Account", passwordResetTemplate);
 
         res.send({ message: "Reset Link has been send to your account. please use it for reset your password."})
 

@@ -1,75 +1,115 @@
 import Layout from "@/components/profile/layout/Layout";
-import Order from "@/models/Order";
-import db from "@/utils/db";
-import { getSession } from "next-auth/react";
-import { ordersLinks } from "./../../components/profile/sidebar/ordersLinks";
 import Link from "next/link";
-import Image from "next/image";
 import { CheckBadgeIcon, EyeIcon, XCircleIcon } from "@heroicons/react/24/solid";
-import slugify from "slugify";
-import { useRouter } from "next/dist/client/router";
+import { useSession, signIn } from "next-auth/react";
+import { useEffect } from "react";
+import { useAppSelector } from "@/redux/hooks";
+import { selectOrders } from "@/redux/slices/OrderSlice";
 
+const Orders = () => {
+    const { data: session } = useSession();
+    const orders = useAppSelector(selectOrders);
 
-const Orders = ({ user, tab, orders }: any) => {
-    const router = useRouter();
+    useEffect(() => {
+        if (!session) {
+            signIn();
+        }
+    }, [session]);
+
+    const getImageSrc = (value: any) => {
+        if (!value) return "https://via.placeholder.com/150";
+        if (typeof value === "string") return value;
+        if (typeof value === "object") {
+            if (typeof value.url === "string") return value.url;
+            if (typeof value.secure_url === "string") return value.secure_url;
+            if (typeof value.src === "string") return value.src;
+        }
+        return "https://via.placeholder.com/150";
+    };
+
+    const mockUser = {
+        _id: "1",
+        name: session?.user?.name || "Demo User",
+        email: session?.user?.email || "demo@example.com"
+    };
+
     return (
         <>
-            <Layout user={user} tab={tab} title={`${user.name}'s Orders`}>
+            <Layout user={mockUser} tab={0} title={`${mockUser.name}'s Orders`}>
                 <div className="text-center">
                     <h2 className="text-4xl font-bold mb-6">My Orders</h2>
-                    <nav>
-                        <ul className="flex">
-                            {ordersLinks.map((order: any, i: any) => (
-                                <li className={`${router.query?.q?.split("__")[0] == slugify(order.name, {lower:true})  ? 'font-bold border-b' : '' } px-1 flex items-center justify-center hover:font-bold hover:border-b`} key={i}>
-                                    <Link href={`/profile/orders?tab=${tab}&q=${slugify(order.name,{lower: true,})}__${order.filter}`}>{order.name}</Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
-
-                    <table className="table_order">
-                        <thead>
-                            <tr>
-                                <td>Order id</td>
-                                <td>Products</td>
-                                <td>Payment Method</td>
-                                <td>Total</td>
-                                <td>Paid</td>
-                                <td>Status</td>
-                                <td>View</td>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {orders.map((order: any, i: any) => (
-                                <tr key={i}>
-                                    <td>{order._id}</td>
-                                    <td className="flex">
-                                        {order.products.map((p: any) => (
-                                            <Image
-                                                key={p._id}
-                                                src={p.image}
-                                                alt={p.name}
-                                                width={50}
-                                                height={50}
-                                                className="rounded-full mx-1"
-                                            />
-                                        ))}
-                                    </td>
-                                    <td>{order.paymentMethod}</td>
-                                    <td>{order.total}$</td>
-                                    <td>
-                                        {order.isPaid == true ? (
-                                            <CheckBadgeIcon className="w-8 h-8 fill-green-500" />
-                                        ) : (
-                                            <XCircleIcon className="w-8 h-8 fill-red-500" />
-                                        )}
-                                    </td>
-                                    <td>{order.status}</td>
-                                    <td><Link href={`/order/${order._id}`}><EyeIcon className="w-8 h-8 fill-slate-500 cursor-pointer hover:fill-slate-800" /></Link></td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    
+                    {orders.length === 0 ? (
+                        <div className="py-10">
+                            <p className="text-xl text-gray-600">You have no orders yet.</p>
+                            <Link href="/" className="inline-block mt-4 px-6 py-2 bg-gradient-to-r from-amazon-orange to-yellow-300 text-amazon-blue_dark font-semibold rounded-full hover:scale-95 transition">
+                                Shop Now
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full border-collapse">
+                                <thead>
+                                    <tr className="bg-gray-100">
+                                        <th className="px-4 py-3 text-left border-b">Order ID</th>
+                                        <th className="px-4 py-3 text-left border-b">Products</th>
+                                        <th className="px-4 py-3 text-left border-b">Payment Method</th>
+                                        <th className="px-4 py-3 text-left border-b">Total</th>
+                                        <th className="px-4 py-3 text-left border-b">Paid</th>
+                                        <th className="px-4 py-3 text-left border-b">Status</th>
+                                        <th className="px-4 py-3 text-left border-b">View</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {orders.map((order: any, i: any) => (
+                                        <tr key={order._id || i} className="hover:bg-gray-50">
+                                            <td className="px-4 py-3 border-b font-mono text-sm">{order._id}</td>
+                                            <td className="px-4 py-3 border-b">
+                                                <div className="flex gap-2">
+                                                    {order.products.map((p: any) => (
+                                                        <img
+                                                            key={p._id}
+                                                            src={getImageSrc(p.image)}
+                                                            alt={p.name}
+                                                            width={50}
+                                                            height={50}
+                                                            className="rounded-full mx-1 object-cover"
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3 border-b">{order.paymentMethod}</td>
+                                            <td className="px-4 py-3 border-b font-semibold">{order.total}$</td>
+                                            <td className="px-4 py-3 border-b">
+                                                {order.isPaid == true ? (
+                                                    <CheckBadgeIcon className="w-8 h-8 fill-green-500" />
+                                                ) : (
+                                                    <XCircleIcon className="w-8 h-8 fill-red-500" />
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3 border-b">
+                                                <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                                                    order.status === 'Delivered' ? 'bg-green-100 text-green-800' :
+                                                    order.status === 'Shipped' ? 'bg-blue-100 text-blue-800' :
+                                                    'bg-yellow-100 text-yellow-800'
+                                                }`}>
+                                                    {order.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3 border-b">
+                                                <button
+                                                    onClick={() => alert(`Order details for ${order._id}\n\nThis is a demo, order details are not available.`)}
+                                                    className="hover:opacity-80"
+                                                >
+                                                    <EyeIcon className="w-8 h-8 fill-slate-500 cursor-pointer hover:fill-slate-800" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
             </Layout>
         </>
@@ -77,47 +117,3 @@ const Orders = ({ user, tab, orders }: any) => {
 };
 
 export default Orders;
-
-export async function getServerSideProps(context: any) {
-    db.connectDb();
-    const { query } = context;
-    const session = await getSession(context);
-    const tab = query.tab || 0;
-
-    if (!session) {
-        return {
-            redirect: {
-                destination: "/",
-            },
-        };
-    }
-    // --------------------------------
-    const filter = query.q.split("__")[1];
-    let orders = [];
-
-    if (!filter) {
-        orders = await Order.find({ user: session.user?.id })
-            .sort({ createdAt: -1 })
-            .lean();
-    } else if (filter == "paid") {
-        orders = await Order.find({ user: session.user?.id, isPaid: true })
-            .sort({ createdAt: -1 })
-            .lean();
-    } else if (filter == "unpaid") {
-        orders = await Order.find({ user: session.user?.id, isPaid: false })
-            .sort({ createdAt: -1 })
-            .lean();
-    } else {
-        orders = await Order.find({ user: session.user?.id, status: filter })
-            .sort({ createdAt: -1 })
-            .lean();
-    }
-    // console.log("filter", filter, "orders > ", orders);
-    return {
-        props: {
-            user: session.user,
-            tab,
-            orders: JSON.parse(JSON.stringify(orders)),
-        },
-    };
-}

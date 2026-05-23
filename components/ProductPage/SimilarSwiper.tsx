@@ -5,7 +5,6 @@ import { similarProducts } from "./similarProducts";
 import "swiper/css";
 import "swiper/css/navigation";
 import Link from "next/link";
-import Image from "next/image";
 
 const SimilarSwiper = () => {
     return (
@@ -29,7 +28,7 @@ const SimilarSwiper = () => {
                 {similarProducts.map((p: any, i: any) => (
                     <SwiperSlide key={i}>
                         <Link href={`/`}>
-                            <Image
+                            <img
                                 src={p}
                                 alt={p}
                                 width={150}

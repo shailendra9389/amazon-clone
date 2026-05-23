@@ -3,10 +3,10 @@ import Header from "@/components/Header/Header";
 import MenuSideBar from "@/components/Header/MenuSidebar";
 import SignInPage from "@/components/User/SignInPage";
 
-import { getProviders, getCsrfToken, getSession } from "next-auth/react";
-
-const SignIn = ({ providers, csrfToken, callbackUrl }: any) => {
-    providers = Object.values(providers);
+const SignIn = () => {
+    const providers = [];
+    const csrfToken = "";
+    const callbackUrl = "/";
     
     return ( 
         <>
@@ -22,30 +22,8 @@ const SignIn = ({ providers, csrfToken, callbackUrl }: any) => {
  
 export default SignIn;
 
-
-
-export const getServerSideProps = async (context: any) => {
-    const { req, query } = context;
-    const { callbackUrl = null } = query || null;
-    // console.log('call:',callbackUrl, query, context)
-
-    const session = await getSession({req});
-
-    if(session) {
-        return {
-            redirect: {
-                destination: callbackUrl
-            }
-        }
-    }
-    const csrfToken = await getCsrfToken(context);
-    const providers = await getProviders();
-
-    return{
-        props: {
-            providers,
-            csrfToken,
-            callbackUrl
-        }
+export const getServerSideProps = async () => {
+    return {
+        props: {}
     }
 }

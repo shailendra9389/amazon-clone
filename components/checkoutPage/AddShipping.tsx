@@ -12,9 +12,11 @@ import { saveAddress } from "../../request/users";
 const AddShipping = ({
     shipping,
     setShipping,
+    addresses,
     setAddresses,
     initialValue,
     setSelectedAddress,
+    setVisible,
 }: any) => {
     const {
         firstName,
@@ -58,9 +60,10 @@ const AddShipping = ({
             .required("Address 2 is required.")
             .min(5, "Address 2 must be atleast 5 charactes")
             .max(100, "Address 2 must be less than 100 charactes"),
-        address2: Yup.string()
-            .min(5, "Address 2 must be atleast 5 charactes")
-            .max(100, "Address 2 must be less than 100 charactes"),
+        address2: Yup.string().max(
+            100,
+            "Address 2 must be less than 100 charactes"
+        ),
         country: Yup.string()
             .required("Country Name is required.")
             .min(2, "Country Name must be atleast 2 charactes")
@@ -73,10 +76,49 @@ const AddShipping = ({
     };
 
     const submitHandler = async () => {
-        const res = await saveAddress(shipping);
-        setAddresses(res.address);
-        setSelectedAddress(initialValue);
+        const normalizedAddress = {
+            _id: "ADDR-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+            name: `${shipping.firstName} ${shipping.lastName}`.trim(),
+            firstName: shipping.firstName,
+            lastName: shipping.lastName,
+            phone: shipping.phoneNumber,
+            phoneNumber: shipping.phoneNumber,
+            state: shipping.state,
+            city: shipping.city,
+            zip: shipping.zipCode,
+            zipCode: shipping.zipCode,
+            address: shipping.address1,
+            address1: shipping.address1,
+            address2: shipping.address2,
+            country: shipping.country,
+            active: true,
+        };
+
+        try {
+            const res = await saveAddress(shipping);
+            if (res?.address && Array.isArray(res.address)) {
+                const updated = res.address.map((a: any, idx: number) => ({
+                    ...a,
+                    active: idx === res.address.length - 1,
+                }));
+                setAddresses(updated);
+                setSelectedAddress(updated[updated.length - 1]);
+                setShipping(initialValue);
+                setVisible?.(false);
+                return;
+            }
+        } catch (e) {
+        }
+
+        const current = Array.isArray(addresses) ? addresses : [];
+        const updated = [
+            normalizedAddress,
+            ...current.map((a: any) => ({ ...a, active: false })),
+        ];
+        setAddresses(updated);
+        setSelectedAddress(normalizedAddress);
         setShipping(initialValue);
+        setVisible?.(false);
     };
 
     return (

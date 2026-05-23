@@ -1,17 +1,13 @@
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
-import Image from "next/image";
-
-import enFlag from "../../public/assets/images/en-flag.png";
 
 const Language = () => {
     return ( 
         <div className="show-account relative hidden md:flex items-center link self-end mb-1.5">
             <div className="relative w-6 h-6">
-                <Image
-                    src={enFlag}
+                <img
+                    src="/assets/images/en-flag.png"
                     alt="flag-country"
-                    className="object-contain"
-                    fill
+                    className="object-contain w-6 h-6"
                 />
             </div>
             <p className="flex ml-2 font-bold text-sm">

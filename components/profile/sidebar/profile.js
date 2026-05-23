@@ -69,8 +69,8 @@ export const profile =[
         heading: "My Lists",
         links: [
             {
-                name: "Whishlist",
-                link: "/profile/whishlist",
+                name: "Wishlist",
+                link: "/profile/wishlist",
             },
             {
                 name: "Recently Viewed",

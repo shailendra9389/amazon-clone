@@ -1,5 +1,4 @@
 import { ArrowSmallDownIcon } from "@heroicons/react/24/outline";
-import Image from "next/image";
 import { useState } from "react";
 
 const Select = ({ property, text, data, handleChange }: any) => {
@@ -25,7 +24,7 @@ const Select = ({ property, text, data, handleChange }: any) => {
                                     backgroundColor: `${property.color}`,
                                 }}
                             ></span>
-                            <Image
+                            <img
                                 src={property.image}
                                 alt={property.color}
                                 width={13}
@@ -76,7 +75,7 @@ const Select = ({ property, text, data, handleChange }: any) => {
                                             backgroundColor: `${item.color}`,
                                         }}
                                     ></span>
-                                    <Image
+                                    <img
                                         src={item.image}
                                         alt={item.color}
                                         width={30}

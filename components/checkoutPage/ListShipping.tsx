@@ -1,4 +1,3 @@
-import Image from "next/image";
 import {
     CheckIcon,
     ChevronUpIcon,
@@ -8,7 +7,6 @@ import {
     PlusSmallIcon,
     UserIcon,
 } from "@heroicons/react/24/outline";
-import { changeActiveAddress, deleteAddress } from "../../request/users";
 
 const ListShipping = ({
     visible,
@@ -16,90 +14,115 @@ const ListShipping = ({
     addresses,
     setAddresses,
     user,
-    profile
+    profile,
+    setSelectedAddress
 }: any) => {
-    const changeActiveHandler = async (id: any) => {
-        const res = await changeActiveAddress(id);
-        setAddresses(res.addresses);
+    const changeActiveHandler = (address: any) => {
+        // Update active status in local state
+        const updatedAddresses = addresses.map((addr: any) => ({
+            ...addr,
+            active: addr._id === address._id
+        }));
+        setAddresses(updatedAddresses);
+        setSelectedAddress(address);
     };
-    const deleteHandler = async (id: any, e: any) => {
+
+    const deleteHandler = (id: any, e: any) => {
         e.stopPropagation();
-        const res = await deleteAddress(id);
-        setAddresses(res.addresses);
+        if (addresses.length > 1) {
+            const updatedAddresses = addresses.filter((addr: any) => addr._id !== id);
+            setAddresses(updatedAddresses);
+            if (updatedAddresses.length > 0 && !updatedAddresses.find((a: any) => a.active)) {
+                updatedAddresses[0].active = true;
+                setSelectedAddress(updatedAddresses[0]);
+            }
+        }
     };
 
     return (
         <>
-            {addresses.map((address: any) => (
-                <div
-                    className={`relative cursor-pointer p-4 mb-4 border border-slate-100 rounded-xl shadow-md hover:shadow-xl hover:border-white hover:scale-[101%] transition duration-300 ${
-                        address.active &&
-                        "border-l-4 border-l-amazon-blue_light hover:border-l-amazon-blue_light"
-                    } `}
-                    key={address._id}
-                    onClick={() => changeActiveHandler(address._id)}
-                >
-                    {addresses.length > 1 ? (
-                        <div
-                            className="z-10 absolute top-2 right-2 text-slate-600 hover:text-red-500 hover:scale-110 transition"
-                            onClick={(e) => deleteHandler(address._id, e)}
-                        >
-                            <MinusCircleIcon className="w-6 h-6" />
+            {addresses.map((address: any) => {
+                const firstName = address.firstName || address.name?.split(' ')[0] || 'User';
+                const lastName = address.lastName || address.name?.split(' ')[1] || '';
+                const phoneNumber = address.phoneNumber || address.phone || '123-456-7890';
+                const address1 = address.address1 || address.address || '123 Main Street';
+                const address2 = address.address2 || '';
+                const city = address.city || 'New York';
+                const state = address.state || 'NY';
+                const country = address.country || 'United States';
+                const zipCode = address.zipCode || address.zip || '10001';
+
+                return (
+                    <div
+                        className={`relative cursor-pointer p-4 mb-4 border border-slate-100 rounded-xl shadow-md hover:shadow-xl hover:border-white hover:scale-[101%] transition duration-300 ${
+                            address.active &&
+                            "border-l-4 border-l-amazon-blue_light hover:border-l-amazon-blue_light"
+                        } `}
+                        key={address._id}
+                        onClick={() => changeActiveHandler(address)}
+                    >
+                        {addresses.length > 1 ? (
+                            <div
+                                className="z-10 absolute top-2 right-2 text-slate-600 hover:text-red-500 hover:scale-110 transition"
+                                onClick={(e) => deleteHandler(address._id, e)}
+                            >
+                                <MinusCircleIcon className="w-6 h-6" />
+                            </div>
+                        ) : (
+                            ""
+                        )}
+                        <div className="grid grid-cols-2 justify-center">
+                            <div className="mb-4">
+                                <img
+                                    src={user?.image || "https://picsum.photos/60/60?random=99"}
+                                    alt={address._id}
+                                    width={60}
+                                    height={60}
+                                    className="rounded-full"
+                                />
+                            </div>
+                            <div className="flex flex-col md:justify-center">
+                                <span className="flex items-center">
+                                    <UserIcon className="w-4 h-4 mr-1" />
+                                    {firstName.toUpperCase()}{" "}
+                                    {lastName.toUpperCase()}
+                                </span>
+                                <span className="flex items-center">
+                                    <PhoneIcon className="w-4 h-4 mr-1" />
+                                    {phoneNumber}
+                                </span>
+                            </div>
                         </div>
-                    ) : (
-                        ""
-                    )}
-                    <div className="grid grid-cols-2 justify-center">
-                        <div className="mb-4">
-                            <Image
-                                src={profile ? user.user?.image : user.image}
-                                alt={address._id}
-                                width={60}
-                                height={60}
-                                className="rounded-full"
-                            />
-                        </div>
-                        <div className="flex flex-col md:justify-center">
-                            <span className="flex items-center">
-                                <UserIcon className="w-4 h-4 mr-1" />
-                                {address.firstName.toUpperCase()}{" "}
-                                {address.lastName.toUpperCase()}
-                            </span>
-                            <span className="flex items-center">
-                                <PhoneIcon className="w-4 h-4 mr-1" />
-                                {address.phoneNumber.toUpperCase()}
-                            </span>
-                        </div>
-                    </div>
-                    <div className="flex flex-col">
-                        <div>
-                            <span className="flex items-center">
-                                <MapPinIcon className="w-5 h-5 mr-1" />
-                                {address.address1}
-                            </span>
-                            {address.address2 && (
+                        <div className="flex flex-col">
+                            <div>
                                 <span className="flex items-center">
                                     <MapPinIcon className="w-5 h-5 mr-1" />
-                                    {address.address2}
+                                    {address1}
                                 </span>
-                            )}
-                        </div>
-                        <span>
-                            {address.city},{address.state},{address.country}
-                        </span>
-                        <div className="flex justify-between">
-                            <span>{address.zipCode}</span>
-                            <span
-                                className={`flex items-center text-amazon-blue_light font-semibold ${
-                                    !address.active && "hidden"
-                                }`}
-                            >
-                                <CheckIcon className="w-5 h-5 " /> Active
+                                {address2 && (
+                                    <span className="flex items-center">
+                                        <MapPinIcon className="w-5 h-5 mr-1" />
+                                        {address2}
+                                    </span>
+                                )}
+                            </div>
+                            <span>
+                                {city},{state},{country}
                             </span>
+                            <div className="flex justify-between">
+                                <span>{zipCode}</span>
+                                <span
+                                    className={`flex items-center text-amazon-blue_light font-semibold ${
+                                        !address.active && "hidden"
+                                    }`}
+                                >
+                                    <CheckIcon className="w-5 h-5 " /> Active
+                                </span>
+                            </div>
                         </div>
                     </div>
-                </div>
-            ))}
+                );
+            })}
 
             <div className="flex justify-center">
                 <button

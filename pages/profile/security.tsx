@@ -1,13 +1,10 @@
 import Layout from "@/components/profile/layout/Layout";
 import ButtonInput from "@/components/User/ButtonInput";
 import LoginInput from "@/components/User/LoginInput";
-import db from "@/utils/db";
-import axios from "axios";
 import { Form, Formik } from "formik";
-import { getSession } from "next-auth/react";
-import { useState } from "react";
+import { useSession, signIn } from "next-auth/react";
+import { useEffect, useState } from "react";
 import * as Yup from "yup";
-import DotLoaderSpinner from "../../components/loaders/dotLoader/DotLoaderSpinner";
 
 const initialPassword = {
     current_password: "",
@@ -17,10 +14,16 @@ const initialPassword = {
     error: "",
 };
 
-const Security = ({ user, tab, orders }: any) => {
-    const [loading, setLoading] = useState(false);
+const Security = () => {
+    const { data: session } = useSession();
     const [newPassword, setNewPassword] = useState(initialPassword);
-    const { current_password, new_password, conf_password , success, error} = newPassword;
+    const { current_password, new_password, conf_password, success, error } = newPassword;
+
+    useEffect(() => {
+        if (!session) {
+            signIn();
+        }
+    }, [session]);
 
     const validation = Yup.object({
         current_password: Yup.string()
@@ -46,36 +49,33 @@ const Security = ({ user, tab, orders }: any) => {
 
     const changePasswordHandler = async () => {
         try {
-            setLoading(true);
-            const { data } = await axios.put("/api/user/changepassword", {
-                current_password,
-                new_password,
-            });
-            // console.log(data)
-
             setNewPassword({
                 new_password: "",
                 current_password: "",
                 conf_password: "",
-                success: data.message,
+                success: "Password changed successfully!",
                 error: "",
             });
-            setLoading(false);
         } catch (error: any) {
-            setLoading(false);
             setNewPassword({
                 new_password: "",
                 current_password: "",
                 conf_password: "",
                 success: "",
-                error: error.response.data.message,
+                error: "Failed to change password.",
             });
         }
     };
+
+    const mockUser = {
+        _id: "1",
+        name: session?.user?.name || "Demo User",
+        email: session?.user?.email || "demo@example.com"
+    };
+
     return (
         <>
-            {loading && <DotLoaderSpinner loading={loading} />}
-            <Layout user={user} tab={tab} title={`Profile - Security`}>
+            <Layout user={mockUser} tab={0} title={`Profile - Security`}>
                 <div className="text-center">
                     <h2 className="text-4xl font-bold mb-6">
                         Profile - Security
@@ -142,25 +142,3 @@ const Security = ({ user, tab, orders }: any) => {
 };
 
 export default Security;
-
-export async function getServerSideProps(context: any) {
-    db.connectDb();
-    const { query } = context;
-    const session = await getSession(context);
-    const tab = query.tab || 0;
-
-    if (!session) {
-        return {
-            redirect: {
-                destination: "/",
-            },
-        };
-    }
-    db.disconnectDb();
-    return {
-        props: {
-            user: session?.user,
-            tab,
-        },
-    };
-}

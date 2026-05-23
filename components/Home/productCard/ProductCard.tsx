@@ -1,9 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import ProductSwiper from "./ProductSwiper";
+import { ShoppingBagIcon } from "@heroicons/react/24/outline";
+import { useAppDispatch } from "@/redux/hooks";
+import { addToCart } from "@/redux/slices/CartSlice";
+import { useRouter } from "next/router";
+import { showDialog } from "@/redux/slices/DialogSlice";
 
 const ProductCard = ({ product }: any) => {
+    const dispatch = useAppDispatch();
+    const router = useRouter();
     const [active, setActive] = useState(0);
     const [images, setImages] = useState(product.subProducts[active]?.images);
     const [prices, setPrices] = useState(
@@ -14,6 +20,7 @@ const ProductCard = ({ product }: any) => {
     const [styles, setStyles] = useState(
         product.subProducts.map((p: any) => p.color)
     );
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         setImages(product.subProducts[active]?.images);
@@ -51,7 +58,7 @@ const ProductCard = ({ product }: any) => {
                     {styles &&
                         styles.map((style: any, i: number) =>
                             style.image ? (
-                                <Image
+                                <img
                                     key={i}
                                     src={style.image}
                                     className={`cursor-pointer h-[25px] object-cover rounded-full hover:outline hover:outline-black active:outline active:outline-black outline-1 outline-offset-2 ${
@@ -91,6 +98,67 @@ const ProductCard = ({ product }: any) => {
                         )}
                 </div>
             </div>
+            
+            <button
+                disabled={loading}
+                onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setLoading(true);
+                    
+                    const selectedSubProduct = product.subProducts[active];
+                    const firstSize = selectedSubProduct.sizes[0];
+                    
+                    const cartProduct = {
+                        _id: product._id,
+                        name: product.name,
+                        slug: product.slug,
+                        brand: product.brand,
+                        style: active,
+                        size: firstSize.size,
+                        sizeIndex: 0,
+                        price: firstSize.price,
+                        priceBefore: firstSize.price * (1 + (selectedSubProduct.discount || 0) / 100),
+                        quantity: firstSize.qty,
+                        qty: 1,
+                        images: selectedSubProduct.images,
+                        color: { color: selectedSubProduct.color.color, image: selectedSubProduct.color.image || "" },
+                        discount: selectedSubProduct.discount,
+                        shipping: product.shipping || 0,
+                        _uid: `${product._id}_${active}_0`
+                    };
+                    
+                    dispatch(addToCart(cartProduct));
+                    
+                    dispatch(showDialog({
+                        header: "Added to Cart!",
+                        msgs: [
+                            {
+                                msg: `${product.name} has been added to your cart.`,
+                                type: "success"
+                            }
+                        ]
+                    }));
+                    
+                    setTimeout(() => {
+                        setLoading(false);
+                    }, 500);
+                }}
+                className={`mt-3 w-full py-2 px-3 rounded-full font-semibold flex items-center justify-center gap-2 transition ${
+                    loading 
+                        ? "bg-slate-400 cursor-not-allowed"
+                        : "bg-gradient-to-r from-amazon-orange to-yellow-300 text-amazon-blue_dark hover:opacity-90"
+                }`}
+            >
+                {loading ? (
+                    <span>Adding...</span>
+                ) : (
+                    <>
+                        <ShoppingBagIcon className="w-5 h-5" />
+                        <span>Add to Cart</span>
+                    </>
+                )}
+            </button>
         </div>
     );
 };

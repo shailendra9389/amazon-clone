@@ -1,12 +1,5 @@
 import "react-responsive-carousel/lib/styles/carousel.min.css"; // requires a loader
 import { Carousel } from "react-responsive-carousel";
-import Image from "next/image";
-
-import slider1 from "../../public/assets/images/slider-1.jpg";
-import slider2 from "../../public/assets/images/slider-2.jpg";
-import slider3 from "../../public/assets/images/slider-3.jpg";
-import slider4 from "../../public/assets/images/slider-4.jpg";
-import slider5 from "../../public/assets/images/slider-5.jpg";
 import { CSSProperties } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 
@@ -22,6 +15,14 @@ const CarouselContainer = () => {
         filter: "drop-shadow(1px 3px 1px rgb(255 255 255 / 0.8))",
         color: "#404040",
     };
+
+    const sliders = [
+        "/assets/images/slider-1.jpg",
+        "/assets/images/slider-2.jpg",
+        "/assets/images/slider-3.jpg",
+        "/assets/images/slider-4.jpg",
+        "/assets/images/slider-5.jpg"
+    ];
 
     return (
             <Carousel
@@ -58,21 +59,11 @@ const CarouselContainer = () => {
                 showIndicators={false}
                 showThumbs={false}
             >
-                <div>
-                    <Image src={slider1} alt="slider1" />
-                </div>
-                <div>
-                    <Image src={slider2} alt="slider1" />
-                </div>
-                <div>
-                    <Image src={slider3} alt="slider1" />
-                </div>
-                <div>
-                    <Image src={slider4} alt="slider4" />
-                </div>
-                <div>
-                    <Image src={slider5} alt="slider5" />
-                </div>
+                {sliders.map((src, i) => (
+                    <div key={i}>
+                        <img src={src} alt={`slider${i+1}`} />
+                    </div>
+                ))}
             </Carousel>
     );
 };

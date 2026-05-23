@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { usePagination } from "./Pagination";
-import Image from "next/image";
 import ReviewCard from "./ReviewCard";
 import { Pagination } from "@mui/material";
 import TableHeader from "./TableHeader";

@@ -2,15 +2,32 @@ import { configureStore,combineReducers, getDefaultMiddleware } from "@reduxjs/t
 import menuReducer from "./slices/MenuSlice";
 import dialogReducer from "./slices/DialogSlice";
 import cartReducer from "./slices/CartSlice";
+import orderReducer from "./slices/OrderSlice";
 import { persistStore, persistReducer } from "redux-persist";
-import storage from "redux-persist/lib/storage"; // defaults to localStorage for web
+import createWebStorage from "redux-persist/lib/storage/createWebStorage";
 import thunk from 'redux-thunk'
 
+const createNoopStorage = () => {
+  return {
+    getItem(_key: string) {
+      return Promise.resolve(null);
+    },
+    setItem(_key: string, value: string) {
+      return Promise.resolve(value);
+    },
+    removeItem(_key: string) {
+      return Promise.resolve();
+    },
+  };
+};
+
+const storage = typeof window !== "undefined" ? createWebStorage("local") : createNoopStorage();
 
 const rootReducer = combineReducers({
     menu: menuReducer,
     dialog: dialogReducer,
     cart: cartReducer,
+    orders: orderReducer,
 });
 
 const persistConfig = {
@@ -26,11 +43,7 @@ export const store = configureStore({
     middleware: [thunk]
 })
 
-
-// Infer the `RootState` and `AppDispatch` types from the store itself
 export type RootState = ReturnType<typeof store.getState>;
-// Inferred type: {posts: PostsState, comments: CommentsState, users: UsersState}
 export type AppDispatch = typeof store.dispatch;
-
 
 export const persistor = persistStore(store)

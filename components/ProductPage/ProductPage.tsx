@@ -9,7 +9,10 @@ import Reviews from "./reviews/Reviews";
 import SimilarSwiper from "./SimilarSwiper";
 
 const ProductPage = ({ product }: any) => {
-    const [activeImg, setActiveImg] = useState("");
+    const defaultImage = product.subProducts?.[0]?.images?.[0]?.url || 
+                         product.images?.[0]?.url || 
+                         "https://picsum.photos/400/400?random=99";
+    const [activeImg, setActiveImg] = useState(defaultImage);
     // console.log("active: ", activeImg);
 
     return (
@@ -19,7 +22,7 @@ const ProductPage = ({ product }: any) => {
                 subCategories={product.subCategories}
             />
             <div className="grid grid-row-8 md:grid-cols-8 gap-4">
-                <MainSwiper images={product.images} activeImg={activeImg} />
+                <MainSwiper images={product.subProducts?.map((p: any) => p.images[0]) || product.images || []} activeImg={activeImg} />
                 <Infos product={product} setActiveImg={setActiveImg} />
                 <InfosShipping product={product} />
             </div>

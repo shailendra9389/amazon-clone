@@ -3,10 +3,9 @@ import Header from "@/components/Header/Header";
 import MenuSideBar from "@/components/Header/MenuSidebar";
 import RegisterPage from "@/components/User/RegisterPage";
 
-import { getProviders, getSession } from "next-auth/react";
-
-const Register = ({ providers }: any) => {
-    providers = Object.values(providers);
+const Register = () => {
+    const providers = [];
+    
     return ( 
         <>
             <Header />
@@ -21,13 +20,10 @@ const Register = ({ providers }: any) => {
  
 export default Register;
 
-export const getServerSideProps = async (context: any) => {
-
-    const providers = await getProviders();
-
+export const getServerSideProps = async () => {
     return{
         props: {
-            providers
+            providers: []
         }
     }
 }

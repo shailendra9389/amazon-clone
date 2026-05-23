@@ -27,14 +27,6 @@ const Cart = () => {
 export default Cart;
 
 export async function getServerSideProps(context: any) {
-    const session = await getSession(context);
-    if (!session) {
-        return {
-            redirect: {
-                destination: "/auth/signin",
-            },
-        };
-    }
     return {
         props: {},
     };

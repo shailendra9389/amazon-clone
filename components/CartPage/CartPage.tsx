@@ -5,16 +5,13 @@ import CartHeader from "./CartHeader";
 import Checkout from "./Checkout";
 import PaymentMethods from "./PaymentMethods";
 import Product from "./Product";
-import { saveCart } from "../../request/users";
-import axios from "axios";
 import { useAppDispatch } from "@/redux/hooks";
 import { updateCart } from "@/redux/slices/CartSlice";
-import DotLoaderSpinner from "../loaders/dotLoader/DotLoaderSpinner";
 
 const CartPage = ({ cart }: any) => {
     const { data: session } = useSession();
-    const dispatch = useAppDispatch();
     const router = useRouter();
+    const dispatch = useAppDispatch();
     const [selected, setSelected] = useState([]);
     const [shippingFee, setShippingFee] = useState(0);
     const [subTotal, setSubTotal] = useState(0);
@@ -22,28 +19,17 @@ const CartPage = ({ cart }: any) => {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (session) {
-            const update = async () => {
-                const { data } = await axios.post(`/api/user/updatecart`, {
-                    products: cart.cartItems,
-                });
-                dispatch(updateCart(data));
-                // console.log("update cart > ", data);
-            };
-            if (cart.cartItems.length > 0) {
-                update();
-            }
-        } else {
-            router.push("/auth/signin");
+        if (cart.cartItems.length > 0 && selected.length === 0) {
+            setSelected(cart.cartItems);
         }
-    }, []);
+    }, [cart.cartItems]);
 
     useEffect(() => {
         setShippingFee(
             selected
                 .reduce(
                     (total: any, product: any) =>
-                        total + Number(product.shipping),
+                        total + Number(product.shipping || 0),
                     0
                 )
                 .toFixed(2)
@@ -52,7 +38,7 @@ const CartPage = ({ cart }: any) => {
             selected
                 .reduce(
                     (total: any, product: any) =>
-                        total + product.price * product.qty,
+                        total + (product.price || 0) * product.qty,
                     0
                 )
                 .toFixed(2)
@@ -61,7 +47,7 @@ const CartPage = ({ cart }: any) => {
             (
                 selected.reduce(
                     (total: any, product: any) =>
-                        total + product.price * product.qty,
+                        total + (product.price || 0) * product.qty,
                     0
                 ) + Number(shippingFee)
             ).toFixed(2)
@@ -69,18 +55,32 @@ const CartPage = ({ cart }: any) => {
     }, [selected]);
 
     const saveCartToDbHandler = async () => {
-        if (session) {
-            setLoading(true);
-            const res = await saveCart(selected);
-            router.push("/checkout");
-        } else {
-            router.push("/auth/signin");
+        if (!session) {
+            signIn();
+            return;
         }
+        
+        setLoading(true);
+        
+        // Update cart in Redux with only selected items
+        dispatch(updateCart(selected));
+        
+        // Redirect to checkout
+        setTimeout(() => {
+            setLoading(false);
+            router.push("/checkout");
+        }, 500);
     };
 
     return (
         <>
-            {loading && <DotLoaderSpinner loading={loading} />}
+            {loading && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white p-6 rounded-lg">
+                        <p className="text-lg">Processing...</p>
+                    </div>
+                </div>
+            )}
             <div className="flex flex-col md:flex-row px-2 py-8 md:px-8 gap-4">
                 <div className="md:w-3/4">
                     <CartHeader

@@ -2,7 +2,6 @@ import { Rating } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
-import Image from "next/image";
 import {
     HeartIcon,
     MinusIcon,
@@ -38,44 +37,70 @@ const Infos = ({ product, setActiveImg }: any) => {
         }
     }, [router.query.size]);
 
-    const addToCartHandler = async () => {
+    const addToCartHandler = async (buyNow = false) => {
         setLoading(true);
         if (!router.query.size) {
             setError("Please Select a size");
             setLoading(false);
             return;
         }
-        const { data } = await axios.get(
-            `/api/product/${product._id}?style=${product.style}&size=${router.query.size}`
-        );
+        
+        const sizeIndex = Number(router.query.size);
+        const selectedSize = product.sizes[sizeIndex];
+        const selectedSubProduct = product.subProducts[product.style || 0];
+        
+        const cartProduct = {
+            _id: product._id,
+            name: product.name,
+            slug: product.slug,
+            brand: product.brand,
+            style: product.style || 0,
+            size: selectedSize.size,
+            sizeIndex: sizeIndex,
+            price: selectedSize.price,
+            priceBefore: selectedSize.price * (1 + (selectedSubProduct.discount || 0) / 100),
+            quantity: selectedSize.qty,
+            qty: qty,
+            images: selectedSubProduct.images,
+            color: { color: selectedSubProduct.color.color, image: selectedSubProduct.color.image || "" },
+            discount: selectedSubProduct.discount,
+            shipping: product.shipping || 0,
+            _uid: `${product._id}_${product.style || 0}_${sizeIndex}`
+        };
 
-        if (qty > data.quantity) {
-            setError(
-                "the Quantity you have choosed is more than in stock. Try lower the Qty"
-            );
+        let exist = cart.find((p: any) => p._uid === cartProduct._uid);
+        if (exist) {
+            let newCart = cart.map((p: any) => {
+                if (p._uid == exist._uid) {
+                    return { ...p, qty: qty };
+                }
+                return p;
+            });
+            dispatch(updateCart(newCart));
+            setError("");
             setLoading(false);
-        } else if (data.quantity < 1) {
-            setError("this Product is out of stock!");
-            setLoading(false);
-            return;
         } else {
-            let _uid = `${product._id}_${product.style}_${router.query.size}`;
-            let exist = cart.find((p: any) => p._uid === _uid);
-            if (exist) {
-                let newCart = cart.map((p: any) => {
-                    if (p._uid == exist._uid) {
-                        return { ...p, qty: qty };
+            dispatch(addToCart(cartProduct));
+            setError("");
+            setLoading(false);
+        }
+        
+        if (!buyNow) {
+            dispatch(showDialog({
+                header: "Added to Cart!",
+                msgs: [
+                    {
+                        msg: `${product.name} has been added to your cart.`,
+                        type: "success"
                     }
-                    return p;
-                });
-                dispatch(updateCart(newCart));
-                setError("");
-                setLoading(false);
-            } else {
-                dispatch(addToCart({ ...data, qty, size: data.size, _uid }));
-                setError("");
-                setLoading(false);
-            }
+                ]
+            }));
+        }
+        
+        if (buyNow) {
+            setTimeout(() => {
+                router.push("/checkout");
+            }, 300);
         }
     };
 
@@ -84,16 +109,12 @@ const Infos = ({ product, setActiveImg }: any) => {
             if (!session) {
                 return signIn();
             }
-            const { data } = await axios.put("/api/user/wishlist", {
-                product_id: product._id,
-                style: product.style,
-            });
             dispatch(
                 showDialog({
-                    header: "Product added to whishlist successfully.",
+                    header: "Product added to wishlist successfully.",
                     msgs: [
                         {
-                            msg: data.message,
+                            msg: "Product added to wishlist (Demo mode)",
                             type: "success",
                         },
                     ],
@@ -102,10 +123,10 @@ const Infos = ({ product, setActiveImg }: any) => {
         } catch (error: any) {
             dispatch(
                 showDialog({
-                    header: "whislist Error",
+                    header: "Wishlist Error",
                     msgs: [
                         {
-                            msg: error.response.data.message,
+                            msg: "Wishlist is disabled in demo mode",
                             type: "error",
                         },
                     ],
@@ -158,9 +179,9 @@ const Infos = ({ product, setActiveImg }: any) => {
 
             <div className="mt-1  text-sm text-slate-500">
                 {size
-                    ? product.quantity
-                    : product.sizes.reduce(
-                          (start: any, next: any) => start + next.qty,
+                    ? product.quantity || 0
+                    : (product.sizes || []).reduce(
+                          (start: any, next: any) => start + (next.qty || 0),
                           0
                       )}{" "}
                 pieces Available
@@ -171,7 +192,7 @@ const Infos = ({ product, setActiveImg }: any) => {
             <div className="mt-3 ">
                 <h4 className="font-semibold text-slate-700">Select a Size:</h4>
                 <div className="mt-2 flex gap-3 ">
-                    {product.sizes.map((size: any, i: any) => (
+                    {(product.sizes || []).map((size: any, i: any) => (
                         <Link
                             key={i}
                             href={`/product/${product.slug}?style=${router.query.style}&size=${i}`}
@@ -206,7 +227,7 @@ const Infos = ({ product, setActiveImg }: any) => {
                                 }`}
                                 onMouseOver={() =>
                                     setActiveImg(
-                                        product.subProducts[i].images[0].url
+                                        product.subProducts?.[i]?.images?.[0]?.url || ""
                                     )
                                 }
                                 onMouseLeave={() => setActiveImg("")}
@@ -214,12 +235,12 @@ const Infos = ({ product, setActiveImg }: any) => {
                                 <Link
                                     href={`/product/${product.slug}/?style=${i}`}
                                 >
-                                    <Image
+                                    <img
                                         className="rounded-full object-cover h-11"
                                         width={44}
                                         height={44}
-                                        src={color.image}
-                                        alt={color.color}
+                                        src={color?.image || "https://picsum.photos/44/44?random=99"}
+                                        alt={color?.color || "color"}
                                     />
                                 </Link>
                             </span>
@@ -265,6 +286,30 @@ const Infos = ({ product, setActiveImg }: any) => {
                             <ShoppingBagIcon className="w-8 h-8" />
                             <span className="font-semibold text-xl">
                                 ADD TO CART
+                            </span>
+                        </>
+                    )}
+                </button>
+
+                <button
+                    className={`flex flex-grow items-center justify-center bg-gradient-to-r from-amazon-blue_light to-amazon-blue_dark text-white p-2 rounded-full space-x-2 hover:opacity-90 hover:shadow-md transition duration-300 max-md:mt-3 ${
+                        product.quantity < 1 ? "cursor-not-allowed" : ""
+                    }`}
+                    disabled={product.quantity < 1}
+                    onClick={() => addToCartHandler(true)}
+                >
+                    {loading ? (
+                        <>
+                            <ArrowPathIcon className="w-8 h-8" />
+                            <span className="font-semibold text-xl">
+                                Loading...
+                            </span>
+                        </>
+                    ) : (
+                        <>
+                            <ShoppingBagIcon className="w-8 h-8" />
+                            <span className="font-semibold text-xl">
+                                BUY NOW
                             </span>
                         </>
                     )}

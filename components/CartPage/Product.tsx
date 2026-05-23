@@ -5,7 +5,6 @@ import {
     PlusIcon,
     TrashIcon,
 } from "@heroicons/react/24/outline";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { updateCart } from "../../redux/slices/CartSlice";
@@ -76,8 +75,8 @@ const Product = ({ product, selected, setSelected, cart }: any) => {
                     defaultChecked={false}
                     checked={active}
                 />
-                <Image
-                    src={product.images[0].url}
+                <img
+                    src={product.images?.[0]?.url || "https://picsum.photos/400/400?random=99"}
                     width={100}
                     height={100}
                     className="md:ml-4 object-contained rounded-md outline outline-1 outline-offset-2 outline-slate-300"
@@ -90,23 +89,33 @@ const Product = ({ product, selected, setSelected, cart }: any) => {
                 </Link>
                 <div className="my-2 w-fit  flex items-center space-x-3 px-3 py-2 bg-slate-100 rounded-full">
                     <div className="relative w-10 h-10">
-                        <Image
-                            src={product.color.image}
-                            fill
-                            className="object-contained rounded-full outline outline-1 outline-offset-2 outline-slate-400"
-                            alt={product.name}
-                        />
+                        {(product.color?.image) ? (
+                            <img
+                                src={product.color.image}
+                                width={40}
+                                height={40}
+                                className="object-contained rounded-full outline outline-1 outline-offset-2 outline-slate-400"
+                                alt={product.name}
+                            />
+                        ) : (
+                            <div 
+                                className="w-full h-full rounded-full outline outline-1 outline-offset-2 outline-slate-400"
+                                style={{ backgroundColor: product.color?.color || '#ccc' }}
+                            />
+                        )}
                     </div>
                     <span>{product.size}</span>
-                    <span>{product.price.toFixed(2)}</span>
+                    <span>{(product.price || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex flex-col md:flex-row md:items-center">
                     <span className="font-bold md:text-xl">
-                        USD{(product.price * product.qty).toFixed(2)} $
+                        USD{((product.price || 0) * product.qty).toFixed(2)} $
                     </span>
-                    <span className="ml-2 text-sm line-through text-slate-400">
-                        USD{(product.priceBefore * product.qty).toFixed(2)} $
-                    </span>
+                    {product.priceBefore && (
+                        <span className="ml-2 text-sm line-through text-slate-400">
+                            USD{(product.priceBefore * product.qty).toFixed(2)} $
+                        </span>
+                    )}
                 </div>
                 <span className="text-blue-500 text-sm">
                     {product.shipping == 0

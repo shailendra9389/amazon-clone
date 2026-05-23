@@ -33,7 +33,7 @@ const ProductSwiper = ({ images }: any) => {
                     <SwiperSlide key={i}>
                         <div className="z-10 rounded flex items-center justify-center bg-white w-[220px] h-[300px]">
                             <img
-                                src={img.url}
+                                src={img?.url || "https://picsum.photos/400/400?random=99"}
                                 className="rounded w-auto h-auto object-cover"
                                 alt="imgswiper"
                             />
