@@ -51,14 +51,7 @@ npm install
 npm run dev
 ```
 
-Open:
-- http://localhost:3000
 
-If you face Next.js cache issues, use:
-
-```bash
-npm run dev:clean
-```
 
 ## 🔐 Environment Variables
 
@@ -71,14 +64,7 @@ npm run dev:clean
 - OAuth (Google/Github) if you want social login
 - `RESEND_API_KEY` + `RESEND_FROM_EMAIL` if you want order confirmation emails
 
-## 📦 Scripts
 
-```bash
-npm run dev        # start dev server
-npm run build      # production build
-npm run start      # start production server
-npm run dev:clean  # clean Next cache and start dev
-```
 
 ## 🗂️ Project Structure (High Level)
 
